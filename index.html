@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AquaTwin AI | Water Infrastructure Digital Twin</title>
+<title>AquaTwin AI | Smart Water Digital Twin</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#071522;color:#e8f4ff;font-family:Arial,sans-serif}
@@ -25,8 +26,8 @@ h2{font-size:20px;margin:30px 0 14px}
 .online{color:#75e6a5}
 .warning{color:#ffd166}
 .critical{color:#ff7777}
-#message{color:#ffd166;margin:15px 0}
 .note{color:#91aabd;font-size:13px}
+#message{color:#ffd166;margin:15px 0}
 footer{padding:25px;text-align:center;color:#7894a8;font-size:12px}
 .network{background:#0b2031;border:1px solid #23445b;border-radius:15px;padding:20px;overflow-x:auto}
 .network svg{width:100%;min-width:650px;height:auto;display:block}
@@ -39,8 +40,12 @@ footer{padding:25px;text-align:center;color:#7894a8;font-size:12px}
 @keyframes flow{to{stroke-dashoffset:-30}}
 #selectedInfo{margin-top:14px;background:#10283b;border-radius:10px;padding:16px;color:#c3d6e4;min-height:60px}
 .legend{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0;color:#9eb8ca;font-size:13px}
+.action-btn{padding:12px 20px;background:#167d99;color:white;border:0;border-radius:8px;cursor:pointer;font-weight:bold;margin:5px 5px 5px 0}
+.action-btn:hover{background:#209fbd}
+.report{margin-top:15px;padding:15px;background:#0b2031;border:1px solid #23445b;border-radius:10px}
 </style>
 </head>
+
 <body>
 <header>
 <h1>💧 AquaTwin AI</h1>
@@ -48,13 +53,16 @@ footer{padding:25px;text-align:center;color:#7894a8;font-size:12px}
 </header>
 
 <main>
+
 <div class="status">
 <span class="dot" id="statusDot"></span>
 <span id="systemStatus">CONNECTING TO WATER NETWORK...</span>
 </div>
+
 <div id="message">Loading telemetry...</div>
 
 <h2>Infrastructure Overview</h2>
+
 <div class="metrics">
 <div class="card"><small>Total Devices</small><div class="value" id="total">--</div></div>
 <div class="card"><small>Online Devices</small><div class="value" id="online">--</div></div>
@@ -65,7 +73,8 @@ footer{padding:25px;text-align:center;color:#7894a8;font-size:12px}
 </div>
 
 <h2>Water Infrastructure Digital Twin</h2>
-<p class="note">Select any device to inspect its latest telemetry. Animated connections represent the logical water network.</p>
+<p class="note">Select a device to inspect its latest telemetry. Animated connections represent the logical water network.</p>
+
 <div class="legend">
 <span class="online">● Online</span>
 <span class="warning">● Warning</span>
@@ -80,13 +89,13 @@ footer{padding:25px;text-align:center;color:#7894a8;font-size:12px}
 </marker>
 </defs>
 
-<path class="connection" marker-end="url(#arrow)" d="M120 105 L290 105"/>
-<path class="connection" marker-end="url(#arrow)" d="M120 305 L290 305"/>
-<path class="connection" marker-end="url(#arrow)" d="M380 105 L510 105"/>
-<path class="connection" marker-end="url(#arrow)" d="M380 305 L510 305"/>
-<path class="connection" marker-end="url(#arrow)" d="M600 105 L750 105"/>
-<path class="connection" marker-end="url(#arrow)" d="M600 305 L750 305"/>
-<path class="connection" marker-end="url(#arrow)" d="M795 150 L795 255"/>
+<path class="connection" marker-end="url(#arrow)" d="M180 105 L255 105"/>
+<path class="connection" marker-end="url(#arrow)" d="M180 305 L255 305"/>
+<path class="connection" marker-end="url(#arrow)" d="M400 105 L470 105"/>
+<path class="connection" marker-end="url(#arrow)" d="M400 305 L470 305"/>
+<path class="connection" marker-end="url(#arrow)" d="M625 105 L705 105"/>
+<path class="connection" marker-end="url(#arrow)" d="M625 305 L705 305"/>
+<path class="connection" marker-end="url(#arrow)" d="M780 145 L780 265"/>
 
 <g class="node" data-id="reservoir01" transform="translate(35 65)">
 <rect width="145" height="80"/>
@@ -142,7 +151,8 @@ footer{padding:25px;text-align:center;color:#7894a8;font-size:12px}
 <text class="sub" x="77" y="52">Water Quality</text>
 </g>
 </svg>
-<div id="selectedInfo">Select a device above to view its telemetry.</div>
+
+<div id="selectedInfo">Select any device to view its telemetry.</div>
 </div>
 
 <h2>Operational Incident Monitoring</h2>
@@ -150,15 +160,31 @@ footer{padding:25px;text-align:center;color:#7894a8;font-size:12px}
 <div class="metrics" id="incidentSummary"></div>
 <div class="devices" id="incidents"></div>
 
+<h2>🤖 AquaTwin AI Operations Copilot</h2>
+<p class="note">Automated diagnostics and troubleshooting recommendations based on current telemetry.</p>
+
+<div class="card">
+<button class="action-btn" onclick="runCopilot()">Analyze Water Network</button>
+<button class="action-btn" onclick="copyReport()">Copy Incident Report</button>
+<div id="copilotReport" class="report">
+Click Analyze Water Network to generate an operational report.
+</div>
+</div>
+
 <h2>Live Device Telemetry</h2>
 <div class="devices" id="devices"></div>
 
-<footer>AquaTwin AI • MQTT • Node-RED • REST API • Digital Twin • Auto-refresh every 5 seconds</footer>
+<footer>
+AquaTwin AI • MQTT • Node-RED • REST API • Digital Twin • Operations Copilot
+<br>Dashboard refresh interval: 5 seconds
+</footer>
+
 </main>
 
 <script>
 const API="https://iot-copilot-2agh.onrender.com/api/water/devices";
 let currentDevices=[];
+let latestReport="";
 
 function getMetric(d){
  if(d.device_type==="reservoir")return `Water level: ${d.water_level}%`;
@@ -169,28 +195,41 @@ function getMetric(d){
 }
 
 function getAlert(d){
- if(d.device_type==="pipeline"&&d.pressure<2.5)return "CRITICAL: Possible pipeline leakage - low pressure";
- if(d.device_type==="pipeline"&&d.flow_rate>110)return "WARNING: High pipeline flow";
- if(d.device_type==="pump"&&d.temperature>80)return "CRITICAL: Pump overheating";
- if(d.device_type==="reservoir"&&d.water_level<25)return "WARNING: Low reservoir water level";
- if(d.device_type==="treatment"&&(d.ph<6.5||d.ph>8.5||d.turbidity>4))return "CRITICAL: Water quality outside configured limits";
+ if(d.device_type==="pipeline"&&d.pressure<2.5)
+ return "CRITICAL: Possible pipeline leakage - low pressure";
+
+ if(d.device_type==="pipeline"&&d.flow_rate>110)
+ return "WARNING: High pipeline flow";
+
+ if(d.device_type==="pump"&&d.temperature>80)
+ return "CRITICAL: Pump overheating";
+
+ if(d.device_type==="reservoir"&&d.water_level<25)
+ return "WARNING: Low reservoir water level";
+
+ if(d.device_type==="treatment"&&(d.ph<6.5||d.ph>8.5||d.turbidity>4))
+ return "CRITICAL: Water quality outside configured limits";
+
  return "Normal";
 }
 
 function severity(d){
- const alert=getAlert(d);
- return alert.startsWith("CRITICAL")?"critical":alert.startsWith("WARNING")?"warning":"online";
+ const a=getAlert(d);
+ return a.startsWith("CRITICAL")?"critical":
+ a.startsWith("WARNING")?"warning":"online";
 }
 
 function showDevice(id){
  const d=currentDevices.find(x=>x.device_id===id);
  if(!d)return;
- document.getElementById("selectedInfo").innerHTML=
- `<strong>${d.device_id}</strong> · ${d.device_type}<br>
+
+ document.getElementById("selectedInfo").innerHTML=`
+ <strong>${d.device_id}</strong> · ${d.device_type}<br>
  Status: ${d.status}<br>
  ${getMetric(d)}<br>
  Health: <span class="${severity(d)}">${getAlert(d)}</span><br>
- Last updated: ${new Date(d.last_updated).toLocaleTimeString()}`;
+ Last updated: ${new Date(d.last_updated).toLocaleTimeString()}
+ `;
 
  document.querySelectorAll(".node").forEach(n=>{
  n.classList.toggle("selected",n.dataset.id===id);
@@ -201,11 +240,11 @@ function renderNetwork(devices){
  document.querySelectorAll(".node").forEach(n=>{
  const d=devices.find(x=>x.device_id===n.dataset.id);
  n.style.opacity=d?"1":"0.35";
- const rect=n.querySelector("rect");
+
  if(d){
- const color=severity(d)==="critical"?"#ff7777":
+ n.querySelector("rect").style.stroke=
+ severity(d)==="critical"?"#ff7777":
  severity(d)==="warning"?"#ffd166":"#35dc85";
- rect.style.stroke=color;
  }
  });
 }
@@ -213,16 +252,19 @@ function renderNetwork(devices){
 function renderIncidents(devices){
  const alerts=devices.map(d=>({device:d,alert:getAlert(d)}))
  .filter(x=>x.alert!=="Normal");
+
  const critical=alerts.filter(x=>x.alert.startsWith("CRITICAL")).length;
  const warnings=alerts.length-critical;
 
  document.getElementById("incidentSummary").innerHTML=`
  <div class="card"><small>Active Incidents</small><div class="value">${alerts.length}</div></div>
  <div class="card"><small>Critical</small><div class="value critical">${critical}</div></div>
- <div class="card"><small>Warnings</small><div class="value warning">${warnings}</div></div>`;
+ <div class="card"><small>Warnings</small><div class="value warning">${warnings}</div></div>
+ `;
 
  document.getElementById("incidents").innerHTML=alerts.length?
- alerts.map(x=>`<div class="device">
+ alerts.map(x=>`
+ <div class="device">
  <h3 class="${x.alert.startsWith("CRITICAL")?"critical":"warning"}">${x.alert}</h3>
  <p>Device: ${x.device.device_id}</p>
  <p>Type: ${x.device.device_type}</p>
@@ -240,21 +282,150 @@ function renderDevices(devices){
  <p>${getMetric(d)}</p>
  <p>Health: <span class="${severity(d)}">${getAlert(d)}</span></p>
  <p>Updated: ${new Date(d.last_updated).toLocaleTimeString()}</p>
- </div>`).join("");
+ </div>
+ `).join("");
+}
+
+function diagnose(d){
+ if(d.device_type==="pipeline"&&d.pressure<2.5){
+ return {
+ cause:"Pipeline pressure is below the configured threshold.",
+ action:"Inspect pipeline joints, valves and possible leakage. Verify pressure sensor readings."
+ };
+ }
+
+ if(d.device_type==="pipeline"&&d.flow_rate>110){
+ return {
+ cause:"Pipeline flow exceeds the configured threshold.",
+ action:"Check downstream demand, valve positions and flow sensor calibration."
+ };
+ }
+
+ if(d.device_type==="pump"&&d.temperature>80){
+ return {
+ cause:"Pump temperature is above the configured limit.",
+ action:"Inspect motor cooling, bearings, ventilation and electrical load."
+ };
+ }
+
+ if(d.device_type==="reservoir"&&d.water_level<25){
+ return {
+ cause:"Reservoir water level is below the configured limit.",
+ action:"Verify the level sensor, incoming supply and water distribution demand."
+ };
+ }
+
+ if(d.device_type==="treatment"&&getAlert(d)!=="Normal"){
+ return {
+ cause:"Water quality readings are outside configured limits.",
+ action:"Verify pH and turbidity sensors. Inspect treatment and filtration processes."
+ };
+ }
+
+ return null;
+}
+
+function runCopilot(){
+ const report=document.getElementById("copilotReport");
+
+ if(!currentDevices.length){
+ report.textContent="No device telemetry available. Check the API connection.";
+ return;
+ }
+
+ const findings=currentDevices.map(d=>{
+ const diagnosis=diagnose(d);
+ if(!diagnosis)return null;
+
+ return {
+ device:d.device_id,
+ severity:severity(d),
+ alert:getAlert(d),
+ cause:diagnosis.cause,
+ action:diagnosis.action
+ };
+ }).filter(Boolean);
+
+ const critical=findings.filter(f=>f.severity==="critical").length;
+ const warnings=findings.filter(f=>f.severity==="warning").length;
+
+ const lines=[
+ "AQUATWIN AI - OPERATIONAL DIAGNOSTIC REPORT",
+ "Generated: "+new Date().toLocaleString(),
+ "Devices analyzed: "+currentDevices.length,
+ "Active incidents: "+findings.length,
+ "Critical: "+critical,
+ "Warnings: "+warnings,
+ ""
+ ];
+
+ if(!findings.length){
+ lines.push("NETWORK HEALTH: NORMAL");
+ lines.push("All monitored devices are within configured thresholds.");
+ report.innerHTML=`
+ <h3 class="online">✓ Network Health: Normal</h3>
+ <p>Devices analyzed: ${currentDevices.length}</p>
+ <p>No incidents require investigation at this time.</p>`;
+ }else{
+ report.innerHTML=`
+ <h3>Operational Diagnostic Report</h3>
+ <p>Devices analyzed: ${currentDevices.length}</p>
+ <p>Incidents detected: ${findings.length}</p>
+ <p>Critical: <span class="critical">${critical}</span> |
+ Warnings: <span class="warning">${warnings}</span></p>
+ ${findings.map(f=>{
+ lines.push(f.severity+" - "+f.device);
+ lines.push("Finding: "+f.alert);
+ lines.push("Probable cause: "+f.cause);
+ lines.push("Recommended action: "+f.action);
+ lines.push("");
+
+ return `
+ <div class="report">
+ <h3 class="${f.severity}">${f.severity}: ${f.device}</h3>
+ <p><b>Finding:</b> ${f.alert}</p>
+ <p><b>Probable cause:</b> ${f.cause}</p>
+ <p><b>Recommended action:</b> ${f.action}</p>
+ </div>`;
+ }).join("")}
+ `;
+ }
+
+ lines.push("");
+ lines.push("Note: Rule-based diagnostics. Engineer verification required.");
+ latestReport=lines.join("\n");
+}
+
+async function copyReport(){
+ if(!latestReport){
+ runCopilot();
+ }
+ if(!latestReport)return;
+
+ try{
+ await navigator.clipboard.writeText(latestReport);
+ alert("Incident report copied successfully.");
+ }catch(e){
+ alert("Copy not available in this browser. Please select and copy the report manually.");
+ }
 }
 
 async function loadDashboard(){
  const message=document.getElementById("message");
+
  try{
  const response=await fetch(API,{cache:"no-store"});
  if(!response.ok)throw new Error("API HTTP "+response.status);
+
  const data=await response.json();
  currentDevices=data.devices||[];
 
  document.getElementById("systemStatus").textContent=
  "SYSTEM "+data.system_status+" • LIVE TELEMETRY";
+
  document.getElementById("statusDot").style.background="#35dc85";
  document.getElementById("total").textContent=data.total_devices;
+
  document.getElementById("online").textContent=
  currentDevices.filter(d=>d.status==="ONLINE").length;
 
