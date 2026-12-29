@@ -1,6 +1,17 @@
-## 🔄 Node-RED Flow Management & Deployment
+## 🔄 Node-RED Flow Management & Cloud Deployment
 
-AquaTwin AI uses Node-RED for IoT workflow orchestration, telemetry processing, MQTT messaging, anomaly detection, and REST API integration.
+AquaTwin AI uses Node-RED for IoT workflow orchestration, MQTT messaging, telemetry processing, anomaly detection, and REST API integration.
+
+### 🔗 Project Links
+
+| Resource | Link |
+|---|---|
+| Live Dashboard | https://nitika145.github.io/aquatwin-ai/ |
+| GitHub Repository | https://github.com/nitika145/aquatwin-ai |
+| Node-RED / Render Service | https://iot-copilot-2agh.onrender.com/ |
+| Live Water Telemetry API | https://iot-copilot-2agh.onrender.com/api/water/devices |
+| Render Dashboard | https://dashboard.render.com/ |
+| MQTT Broker | broker.hivemq.com:1883 |
 
 ### Node-RED Project Structure
 
@@ -12,37 +23,29 @@ nodered/
 └── Dockerfile
 ```
 
-### Flow Management
+### Technology & Deployment Architecture
 
-The Node-RED flow is maintained as a JSON export in the GitHub repository.
-
-- `flows.json` – Exported Node-RED workflows, including the AquaTwin simulator, MQTT integration, telemetry storage, anomaly detection, and REST API.
-- `settings.js` – Node-RED runtime configuration.
-- `Dockerfile` – Container build configuration.
-- `README.md` – Node-RED deployment documentation.
-
-### Cloud Deployment Architecture
-
+- **Node-RED:** IoT workflow orchestration and telemetry processing.
+- **MQTT / HiveMQ:** Device telemetry messaging.
 - **GitHub:** Source-code management and version control.
 - **Render:** Cloud hosting for the Node-RED application.
-- **Node-RED:** IoT workflow execution and data processing.
 - **GitHub Pages:** Frontend dashboard hosting.
+- **REST API:** Live telemetry integration between Node-RED and the dashboard.
 
 ### Deployment Workflow
 
-1. Develop or modify workflows in the Node-RED editor.
-2. Deploy and validate changes in the running application.
-3. Export the updated flows as JSON.
+1. Develop and modify workflows in the Node-RED editor.
+2. Deploy and validate the changes.
+3. Export the updated Node-RED flows as JSON.
 4. Commit the updated `flows.json` to GitHub.
-5. Render can build and deploy the committed configuration when connected to the repository and configured accordingly.
-6. Verify the REST API and frontend dashboard after deployment.
+5. Deploy through Render using the configured repository and build settings.
+6. Verify the REST API and live dashboard.
 
 ### Important Deployment Notes
 
-- Node-RED editor changes do not automatically synchronize with GitHub.
-- Export and commit updated flows to maintain version control.
-- Render must be configured to use the correct GitHub repository and Node-RED configuration files.
-- Runtime flow context may reset when the application restarts unless persistent storage is configured.
-- MQTT communication currently uses the HiveMQ public test broker.
+- Node-RED changes must be exported and committed to GitHub for version control.
+- Automatic deployment requires a correctly configured GitHub connection in Render.
+- Runtime flow context is held in memory and may reset after application restarts.
+- MQTT currently uses the HiveMQ public test broker and is intended for demonstration purposes.
 
-This deployment approach provides a foundation for reproducible Node-RED workflow management and cloud-hosted IoT application operations.
+This project demonstrates cloud-hosted IoT workflow management, API integration, telemetry monitoring, and deployment practices.
