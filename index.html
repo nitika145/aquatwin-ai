@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaTwin AI | Smart Water Operations</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #081522;
+    color: #eaf4ff;
+}
+
+header {
+    padding: 24px 5%;
+    background: #102638;
+    border-bottom: 1px solid #24445a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+h1 { margin: 0; font-size: 25px; }
+.subtitle { color: #9bb5c9; margin-top: 7px; }
+
+.status {
+    color: #5ce0a0;
+    font-size: 13px;
+}
+
+main { padding: 28px 5%; }
+
+h2 { font-size: 19px; }
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: #12283a;
+    border: 1px solid #24445a;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.card small { color: #9bb5c9; }
+.value {
+    font-size: 29px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+.devices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+    gap: 16px;
+}
+
+.device {
+    background: #12283a;
+    border: 1px solid #24445a;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.device h3 { margin-top: 0; }
+.metric {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid #24445a;
+    font-size: 14px;
+}
+
+.online { color: #5ce0a0; }
+.warning { color: #ffc66d; }
+.error { color: #ff7373; }
+
+footer {
+    padding: 25px;
+    text-align: center;
+    color: #819caf;
+    font-size: 12px;
+}
+
+button {
+    padding: 10px 16px;
+    background: #087fae;
+    border: 0;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>💧 AquaTwin AI</h1>
+        <div class="subtitle">
+            Smart Water Infrastructure Digital Twin
+        </div>
+    </div>
+    <div>
+        <div class="status" id="connection">● Connecting...</div>
+        <small id="updated">Waiting for telemetry</small>
+    </div>
+</header>
+
+<main>
+
+<h2>Infrastructure Overview</h2>
+
+<section class="summary">
+    <div class="card">
+        <small>Total Devices</small>
+        <div class="value" id="total">--</div>
+    </div>
+    <div class="card">
+        <small>Online Devices</small>
+        <div class="value online" id="online">--</div>
+    </div>
+    <div class="card">
+        <small>Reservoirs</small>
+        <div class="value" id="reservoirs">--</div>
+    </div>
+    <div class="card">
+        <small>Pumps</small>
+        <div class="value" id="pumps">--</div>
+    </div>
+    <div class="card">
+        <small>Pipelines</small>
+        <div class="value" id="pipelines">--</div>
+    </div>
+    <div class="card">
+        <small>Treatment Units</small>
+        <div class="value" id="treatment">--</div>
+    </div>
+</section>
+
+<h2>Live Device Monitoring</h2>
+
+<div class="devices" id="devices">
+    Loading infrastructure telemetry...
+</div>
+
+</main>
+
+<footer>
+    AquaTwin AI | IoT Digital Twin & Operations Copilot
+    <br><br>
+    Simulated infrastructure telemetry | Auto-refresh: 5 seconds
+</footer>
+
+<script>
+
+const API =
+"https://iot-copilot-2agh.onrender.com/api/water/devices";
+
+function metric(label, value, unit = "") {
+    return `
+        <div class="metric">
+            <span>${label}</span>
+            <strong>${value ?? "--"} ${unit}</strong>
+        </div>
+    `;
+}
+
+function createDeviceCard(d) {
+
+    let details = "";
+
+    if (d.device_type === "reservoir") {
+        details += metric("Water Level", d.water_level, "%");
+    }
+
+    if (d.device_type === "pump") {
+        details += metric("RPM", d.rpm);
+        details += metric("Temperature", d.temperature, "°C");
+    }
+
+    if (d.device_type === "pipeline") {
+        details += metric("Flow Rate", d.flow_rate);
+        details += metric("Pressure", d.pressure, "bar");
+    }
+
+    if (d.device_type === "treatment") {
+        details += metric("pH", d.ph);
+        details += metric("Turbidity", d.turbidity, "NTU");
+    }
+
+    return `
+        <div class="device">
+            <h3>${d.device_id}</h3>
+            <div class="metric">
+                <span>Type</span>
+                <strong>${d.device_type}</strong>
+            </div>
+            <div class="metric">
+                <span>Status</span>
+                <strong class="online">${d.status}</strong>
+            </div>
+            ${details}
+        </div>
+    `;
+}
+
+async function loadDashboard() {
+
+    try {
+
+        const response = await fetch(API, {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("API returned " + response.status);
+        }
+
+        const data = await response.json();
+        const devices = data.devices || [];
+
+        document.getElementById("total").textContent =
+            data.total_devices;
+
+        document.getElementById("online").textContent =
+            devices.filter(d => d.status === "ONLINE").length;
+
+        document.getElementById("reservoirs").textContent =
+            devices.filter(d => d.device_type === "reservoir").length;
+
+        document.getElementById("pumps").textContent =
+            devices.filter(d => d.device_type === "pump").length;
+
+        document.getElementById("pipelines").textContent =
+            devices.filter(d => d.device_type === "pipeline").length;
+
+        document.getElementById("treatment").textContent =
+            devices.filter(d => d.device_type === "treatment").length;
+
+        document.getElementById("devices").innerHTML =
+            devices.map(createDeviceCard).join("");
+
+        document.getElementById("connection").textContent =
+            "● API Connected";
+
+        document.getElementById("updated").textContent =
+            "Last refreshed: " + new Date().toLocaleTimeString();
+
+    } catch (error) {
+
+        document.getElementById("connection").textContent =
+            "● Connection Error";
+
+        document.getElementById("devices").textContent =
+            "Unable to retrieve telemetry. Retrying automatically.";
+
+        console.error(error);
+    }
+}
+
+loadDashboard();
+setInterval(loadDashboard, 5000);
+
+</script>
+
+</body>
+</html>
