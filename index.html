@@ -3,18 +3,18 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AquaTwin AI | Smart Water Digital Twin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AquaTwin AI | Water Infrastructure Digital Twin</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#071522;color:#e8f4ff;font-family:Arial,sans-serif}
 header{padding:24px 5%;background:#0c2335;border-bottom:1px solid #1d4057}
 h1{margin:0;color:#54d6e8;font-size:28px}
 header p{color:#9eb8ca;margin:8px 0 0}
-main{padding:25px 5%;max-width:1400px;margin:auto}
+main{padding:25px 5%;max-width:1450px;margin:auto}
 .status{display:flex;gap:10px;align-items:center;color:#75e6a5;margin-bottom:20px}
 .dot{width:10px;height:10px;background:#35dc85;border-radius:50%}
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}
 .card,.device{background:#10283b;border:1px solid #23445b;border-radius:12px;padding:18px}
 .card small{color:#9bb6c9}
 .value{font-size:29px;font-weight:bold;margin-top:10px;color:#55d6e8}
@@ -26,12 +26,22 @@ h2{font-size:20px;margin:30px 0 14px}
 .warning{color:#ffd166}
 .critical{color:#ff7777}
 #message{color:#ffd166;margin:15px 0}
-.section-note{color:#91aabd;font-size:13px;margin-top:-7px}
+.note{color:#91aabd;font-size:13px}
 footer{padding:25px;text-align:center;color:#7894a8;font-size:12px}
+.network{background:#0b2031;border:1px solid #23445b;border-radius:15px;padding:20px;overflow-x:auto}
+.network svg{width:100%;min-width:650px;height:auto;display:block}
+.node{cursor:pointer}
+.node rect{fill:#14354a;stroke:#39bad0;stroke-width:2;rx:10}
+.node text{fill:#e8f4ff;font-size:12px;text-anchor:middle}
+.node .sub{fill:#9eb8ca;font-size:10px}
+.node.selected rect{stroke:#ffd166;stroke-width:4}
+.connection{stroke:#3295b4;stroke-width:3;fill:none;stroke-dasharray:8 7;animation:flow 1.5s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-30}}
+#selectedInfo{margin-top:14px;background:#10283b;border-radius:10px;padding:16px;color:#c3d6e4;min-height:60px}
+.legend{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0;color:#9eb8ca;font-size:13px}
 </style>
 </head>
 <body>
-
 <header>
 <h1>💧 AquaTwin AI</h1>
 <p>Smart Water Infrastructure | Real-Time Digital Twin Monitoring</p>
@@ -42,7 +52,6 @@ footer{padding:25px;text-align:center;color:#7894a8;font-size:12px}
 <span class="dot" id="statusDot"></span>
 <span id="systemStatus">CONNECTING TO WATER NETWORK...</span>
 </div>
-
 <div id="message">Loading telemetry...</div>
 
 <h2>Infrastructure Overview</h2>
@@ -55,191 +64,225 @@ footer{padding:25px;text-align:center;color:#7894a8;font-size:12px}
 <div class="card"><small>Treatment Plants</small><div class="value" id="treatment">--</div></div>
 </div>
 
+<h2>Water Infrastructure Digital Twin</h2>
+<p class="note">Select any device to inspect its latest telemetry. Animated connections represent the logical water network.</p>
+<div class="legend">
+<span class="online">● Online</span>
+<span class="warning">● Warning</span>
+<span class="critical">● Critical</span>
+</div>
+
+<div class="network">
+<svg viewBox="0 0 900 440" role="img" aria-label="Water infrastructure network diagram">
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+<path d="M0 0 L6 3 L0 6" fill="#3295b4"/>
+</marker>
+</defs>
+
+<path class="connection" marker-end="url(#arrow)" d="M120 105 L290 105"/>
+<path class="connection" marker-end="url(#arrow)" d="M120 305 L290 305"/>
+<path class="connection" marker-end="url(#arrow)" d="M380 105 L510 105"/>
+<path class="connection" marker-end="url(#arrow)" d="M380 305 L510 305"/>
+<path class="connection" marker-end="url(#arrow)" d="M600 105 L750 105"/>
+<path class="connection" marker-end="url(#arrow)" d="M600 305 L750 305"/>
+<path class="connection" marker-end="url(#arrow)" d="M795 150 L795 255"/>
+
+<g class="node" data-id="reservoir01" transform="translate(35 65)">
+<rect width="145" height="80"/>
+<text x="72" y="30">RESERVOIR 01</text>
+<text class="sub" x="72" y="52">Water Storage</text>
+</g>
+<g class="node" data-id="reservoir02" transform="translate(35 265)">
+<rect width="145" height="80"/>
+<text x="72" y="30">RESERVOIR 02</text>
+<text class="sub" x="72" y="52">Water Storage</text>
+</g>
+
+<g class="node" data-id="pump01" transform="translate(255 65)">
+<rect width="145" height="80"/>
+<text x="72" y="30">PUMP 01</text>
+<text class="sub" x="72" y="52">Pumping Station</text>
+</g>
+<g class="node" data-id="pump02" transform="translate(255 265)">
+<rect width="145" height="80"/>
+<text x="72" y="30">PUMP 02</text>
+<text class="sub" x="72" y="52">Pumping Station</text>
+</g>
+<g class="node" data-id="pump03" transform="translate(255 165)">
+<rect width="145" height="65"/>
+<text x="72" y="27">PUMP 03</text>
+<text class="sub" x="72" y="45">Backup Station</text>
+</g>
+
+<g class="node" data-id="pipeline01" transform="translate(470 65)">
+<rect width="155" height="80"/>
+<text x="77" y="30">PIPELINE 01</text>
+<text class="sub" x="77" y="52">Flow &amp; Pressure</text>
+</g>
+<g class="node" data-id="pipeline02" transform="translate(470 265)">
+<rect width="155" height="80"/>
+<text x="77" y="30">PIPELINE 02</text>
+<text class="sub" x="77" y="52">Flow &amp; Pressure</text>
+</g>
+<g class="node" data-id="pipeline03" transform="translate(470 165)">
+<rect width="155" height="65"/>
+<text x="77" y="27">PIPELINE 03</text>
+<text class="sub" x="77" y="45">Distribution</text>
+</g>
+
+<g class="node" data-id="treatment01" transform="translate(705 65)">
+<rect width="155" height="80"/>
+<text x="77" y="30">TREATMENT 01</text>
+<text class="sub" x="77" y="52">Water Quality</text>
+</g>
+<g class="node" data-id="treatment02" transform="translate(705 265)">
+<rect width="155" height="80"/>
+<text x="77" y="30">TREATMENT 02</text>
+<text class="sub" x="77" y="52">Water Quality</text>
+</g>
+</svg>
+<div id="selectedInfo">Select a device above to view its telemetry.</div>
+</div>
+
 <h2>Operational Incident Monitoring</h2>
-<p class="section-note">Automated rule-based monitoring of incoming device telemetry.</p>
+<p class="note">Automated rule-based monitoring of incoming device telemetry.</p>
 <div class="metrics" id="incidentSummary"></div>
 <div class="devices" id="incidents"></div>
 
 <h2>Live Device Telemetry</h2>
 <div class="devices" id="devices"></div>
 
-<footer>
-AquaTwin AI • MQTT Telemetry • Node-RED API • Automated Incident Detection
-<br>Dashboard refresh interval: 5 seconds
-</footer>
+<footer>AquaTwin AI • MQTT • Node-RED • REST API • Digital Twin • Auto-refresh every 5 seconds</footer>
 </main>
 
 <script>
-const API = "https://iot-copilot-2agh.onrender.com/api/water/devices";
+const API="https://iot-copilot-2agh.onrender.com/api/water/devices";
+let currentDevices=[];
 
-function getMetric(d) {
-  if (d.device_type === "reservoir")
-    return `Water level: ${d.water_level}%`;
-
-  if (d.device_type === "pump")
-    return `RPM: ${d.rpm} | Temperature: ${d.temperature}°C`;
-
-  if (d.device_type === "pipeline")
-    return `Flow: ${d.flow_rate} | Pressure: ${d.pressure}`;
-
-  if (d.device_type === "treatment")
-    return `pH: ${d.ph} | Turbidity: ${d.turbidity}`;
-
-  return "Telemetry received";
+function getMetric(d){
+ if(d.device_type==="reservoir")return `Water level: ${d.water_level}%`;
+ if(d.device_type==="pump")return `RPM: ${d.rpm} | Temperature: ${d.temperature}°C`;
+ if(d.device_type==="pipeline")return `Flow: ${d.flow_rate} | Pressure: ${d.pressure}`;
+ if(d.device_type==="treatment")return `pH: ${d.ph} | Turbidity: ${d.turbidity}`;
+ return "Telemetry received";
 }
 
-function getAlert(d) {
-  if (d.device_type === "pipeline" && d.pressure < 2.5)
-    return "CRITICAL: Possible pipeline leakage - low pressure";
-
-  if (d.device_type === "pipeline" && d.flow_rate > 110)
-    return "WARNING: High pipeline flow";
-
-  if (d.device_type === "pump" && d.temperature > 80)
-    return "CRITICAL: Pump overheating";
-
-  if (d.device_type === "reservoir" && d.water_level < 25)
-    return "WARNING: Low reservoir water level";
-
-  if (d.device_type === "treatment" &&
-      (d.ph < 6.5 || d.ph > 8.5 || d.turbidity > 4))
-    return "CRITICAL: Water quality outside configured limits";
-
-  return "Normal";
+function getAlert(d){
+ if(d.device_type==="pipeline"&&d.pressure<2.5)return "CRITICAL: Possible pipeline leakage - low pressure";
+ if(d.device_type==="pipeline"&&d.flow_rate>110)return "WARNING: High pipeline flow";
+ if(d.device_type==="pump"&&d.temperature>80)return "CRITICAL: Pump overheating";
+ if(d.device_type==="reservoir"&&d.water_level<25)return "WARNING: Low reservoir water level";
+ if(d.device_type==="treatment"&&(d.ph<6.5||d.ph>8.5||d.turbidity>4))return "CRITICAL: Water quality outside configured limits";
+ return "Normal";
 }
 
-function renderIncidents(devices) {
-  const alerts = devices
-    .map(d => ({device:d, alert:getAlert(d)}))
-    .filter(x => x.alert !== "Normal");
-
-  const critical = alerts.filter(x =>
-    x.alert.startsWith("CRITICAL")
-  ).length;
-
-  const warnings = alerts.filter(x =>
-    x.alert.startsWith("WARNING")
-  ).length;
-
-  document.getElementById("incidentSummary").innerHTML = `
-    <div class="card">
-      <small>Active Incidents</small>
-      <div class="value">${alerts.length}</div>
-    </div>
-    <div class="card">
-      <small>Critical Incidents</small>
-      <div class="value critical">${critical}</div>
-    </div>
-    <div class="card">
-      <small>Warnings</small>
-      <div class="value warning">${warnings}</div>
-    </div>
-  `;
-
-  document.getElementById("incidents").innerHTML =
-    alerts.length > 0
-    ? alerts.map(x => {
-        const severity = x.alert.startsWith("CRITICAL")
-          ? "critical" : "warning";
-
-        return `
-          <div class="device">
-            <h3 class="${severity}">${x.alert}</h3>
-            <p>Device: ${x.device.device_id}</p>
-            <p>Type: ${x.device.device_type}</p>
-            <p>Detected: ${new Date(
-              x.device.last_updated
-            ).toLocaleTimeString()}</p>
-          </div>
-        `;
-      }).join("")
-    : `<div class="card online">
-        <h3>✓ All Systems Normal</h3>
-        <p>No active incidents detected by configured monitoring rules.</p>
-      </div>`;
+function severity(d){
+ const alert=getAlert(d);
+ return alert.startsWith("CRITICAL")?"critical":alert.startsWith("WARNING")?"warning":"online";
 }
 
-function renderDevices(devices) {
-  document.getElementById("devices").innerHTML =
-    devices.map(d => {
-      const alert = getAlert(d);
-      const alertClass = alert.startsWith("CRITICAL")
-        ? "critical"
-        : alert.startsWith("WARNING")
-        ? "warning" : "online";
+function showDevice(id){
+ const d=currentDevices.find(x=>x.device_id===id);
+ if(!d)return;
+ document.getElementById("selectedInfo").innerHTML=
+ `<strong>${d.device_id}</strong> · ${d.device_type}<br>
+ Status: ${d.status}<br>
+ ${getMetric(d)}<br>
+ Health: <span class="${severity(d)}">${getAlert(d)}</span><br>
+ Last updated: ${new Date(d.last_updated).toLocaleTimeString()}`;
 
-      return `
-        <div class="device">
-          <h3>${d.device_id}</h3>
-          <p>Type: ${d.device_type}</p>
-          <p>Status: <span class="online">${d.status}</span></p>
-          <p>${getMetric(d)}</p>
-          <p>Health:
-            <span class="${alertClass}">${alert}</span>
-          </p>
-          <p>Updated: ${new Date(
-            d.last_updated
-          ).toLocaleTimeString()}</p>
-        </div>
-      `;
-    }).join("");
+ document.querySelectorAll(".node").forEach(n=>{
+ n.classList.toggle("selected",n.dataset.id===id);
+ });
 }
 
-async function loadDashboard() {
-  const message = document.getElementById("message");
-
-  try {
-    const response = await fetch(API, {cache:"no-store"});
-
-    if (!response.ok)
-      throw new Error("API returned HTTP " + response.status);
-
-    const data = await response.json();
-    const devices = data.devices || [];
-
-    document.getElementById("systemStatus").textContent =
-      "SYSTEM " + data.system_status + " • LIVE TELEMETRY";
-
-    document.getElementById("statusDot").style.background =
-      "#35dc85";
-
-    document.getElementById("total").textContent =
-      data.total_devices;
-
-    document.getElementById("online").textContent =
-      devices.filter(d => d.status === "ONLINE").length;
-
-    for (const type of [
-      "reservoir","pump","pipeline","treatment"
-    ]) {
-      const id = type === "treatment" ? "treatment" : type + "s";
-
-      document.getElementById(id).textContent =
-        devices.filter(d => d.device_type === type).length;
-    }
-
-    renderIncidents(devices);
-    renderDevices(devices);
-
-    message.textContent =
-      "Last successful refresh: " +
-      new Date().toLocaleTimeString();
-
-  } catch (error) {
-    message.textContent =
-      "Connection issue: " + error.message +
-      ". Retrying automatically...";
-
-    document.getElementById("systemStatus").textContent =
-      "WAITING FOR API";
-
-    document.getElementById("statusDot").style.background =
-      "#ff7777";
-  }
+function renderNetwork(devices){
+ document.querySelectorAll(".node").forEach(n=>{
+ const d=devices.find(x=>x.device_id===n.dataset.id);
+ n.style.opacity=d?"1":"0.35";
+ const rect=n.querySelector("rect");
+ if(d){
+ const color=severity(d)==="critical"?"#ff7777":
+ severity(d)==="warning"?"#ffd166":"#35dc85";
+ rect.style.stroke=color;
+ }
+ });
 }
+
+function renderIncidents(devices){
+ const alerts=devices.map(d=>({device:d,alert:getAlert(d)}))
+ .filter(x=>x.alert!=="Normal");
+ const critical=alerts.filter(x=>x.alert.startsWith("CRITICAL")).length;
+ const warnings=alerts.length-critical;
+
+ document.getElementById("incidentSummary").innerHTML=`
+ <div class="card"><small>Active Incidents</small><div class="value">${alerts.length}</div></div>
+ <div class="card"><small>Critical</small><div class="value critical">${critical}</div></div>
+ <div class="card"><small>Warnings</small><div class="value warning">${warnings}</div></div>`;
+
+ document.getElementById("incidents").innerHTML=alerts.length?
+ alerts.map(x=>`<div class="device">
+ <h3 class="${x.alert.startsWith("CRITICAL")?"critical":"warning"}">${x.alert}</h3>
+ <p>Device: ${x.device.device_id}</p>
+ <p>Type: ${x.device.device_type}</p>
+ <p>Detected: ${new Date(x.device.last_updated).toLocaleTimeString()}</p>
+ </div>`).join(""):
+ `<div class="card online">✓ All systems normal. No active incidents detected.</div>`;
+}
+
+function renderDevices(devices){
+ document.getElementById("devices").innerHTML=devices.map(d=>`
+ <div class="device">
+ <h3>${d.device_id}</h3>
+ <p>Type: ${d.device_type}</p>
+ <p>Status: <span class="online">${d.status}</span></p>
+ <p>${getMetric(d)}</p>
+ <p>Health: <span class="${severity(d)}">${getAlert(d)}</span></p>
+ <p>Updated: ${new Date(d.last_updated).toLocaleTimeString()}</p>
+ </div>`).join("");
+}
+
+async function loadDashboard(){
+ const message=document.getElementById("message");
+ try{
+ const response=await fetch(API,{cache:"no-store"});
+ if(!response.ok)throw new Error("API HTTP "+response.status);
+ const data=await response.json();
+ currentDevices=data.devices||[];
+
+ document.getElementById("systemStatus").textContent=
+ "SYSTEM "+data.system_status+" • LIVE TELEMETRY";
+ document.getElementById("statusDot").style.background="#35dc85";
+ document.getElementById("total").textContent=data.total_devices;
+ document.getElementById("online").textContent=
+ currentDevices.filter(d=>d.status==="ONLINE").length;
+
+ ["reservoir","pump","pipeline","treatment"].forEach(type=>{
+ const id=type==="treatment"?"treatment":type+"s";
+ document.getElementById(id).textContent=
+ currentDevices.filter(d=>d.device_type===type).length;
+ });
+
+ renderNetwork(currentDevices);
+ renderIncidents(currentDevices);
+ renderDevices(currentDevices);
+
+ message.textContent="Last successful refresh: "+new Date().toLocaleTimeString();
+
+ }catch(error){
+ message.textContent="Connection issue: "+error.message+". Retrying...";
+ document.getElementById("systemStatus").textContent="WAITING FOR API";
+ document.getElementById("statusDot").style.background="#ff7777";
+ }
+}
+
+document.querySelectorAll(".node").forEach(n=>{
+ n.addEventListener("click",()=>showDevice(n.dataset.id));
+});
 
 loadDashboard();
-setInterval(loadDashboard, 5000);
+setInterval(loadDashboard,5000);
 </script>
 </body>
 </html>
