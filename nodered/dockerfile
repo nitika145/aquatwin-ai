@@ -1,0 +1,3 @@
+FROM nodered/node-red:latest
+
+COPY nodered/flows.json /data/flows.json
